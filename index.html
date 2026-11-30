@@ -294,17 +294,36 @@ function frame(t){
 const ov = $("ov"), body = $("body");
 let openIdx = -1;
 const PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="300" height="220" fill="#f3e6c4"/><rect x="100" y="90" width="100" height="80" fill="#b3261e"/><rect x="90" y="75" width="120" height="25" fill="#d44a3f"/><rect x="144" y="75" width="12" height="95" fill="#ffd36b"/><text x="150" y="205" text-anchor="middle" font-family="Georgia" font-size="14" fill="#6b4a20">Add your picture</text></svg>');
-const esc = s => s.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function showGift(i){
   const g = GIFTS[i];
-  body.innerHTML = `<h2 id="ttl">${esc(g.name)}</h2><a href="${esc(g.link)}" target="_blank" rel="noopener"><img src="${esc(g.image)}" alt="${esc(g.name)}" onerror="this.onerror=null;this.src=PLACEHOLDER"></a><a class="go" href="${esc(g.link)}" target="_blank" rel="noopener">View this gift</a>`;
-  ov.hidden = false; ov.querySelector(".x").focus();
+  if (!g) return;
+
+  const img = `<img src="${esc(g.image || PLACEHOLDER)}"
+    alt="${esc(g.name)}"
+    onerror="this.onerror=null;this.src=PLACEHOLDER">`;
+
+  body.innerHTML = `<h2 id="ttl">${esc(g.name)}</h2>` +
+    (g.link
+      ? `<a href="${esc(g.link)}" target="_blank" rel="noopener">${img}</a>
+         <a class="go" href="${esc(g.link)}" target="_blank" rel="noopener">View this gift</a>`
+      : img);
+
+  ov.hidden = false;
+  ov.querySelector(".x").focus();
+}
 }
 function showList(){
+  mode = "idle";
   openIdx = -1;
-  body.innerHTML = `<h2 id="ttl">Wish list</h2><ol>${GIFTS.map(g=>`<li><a href="${esc(g.link)}" target="_blank" rel="noopener">${esc(g.name)}</a></li>`).join("")}</ol>`;
-  ov.hidden = false; ov.querySelector(".x").focus();
+  body.innerHTML = `<h2 id="ttl">Wish list</h2>
+    <ol>${GIFTS.map(g => g.link
+      ? `<li><a href="${esc(g.link)}" target="_blank" rel="noopener">${esc(g.name)}</a></li>`
+      : `<li>${esc(g.name)}</li>`
+    ).join("")}</ol>`;
+  ov.hidden = false;
+  ov.querySelector(".x").focus();
 }
 function close(){ ov.hidden = true; if(mode==="stopped") mode = "idle"; }
 
